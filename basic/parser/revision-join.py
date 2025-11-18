@@ -142,10 +142,10 @@ def merge_revisions_with_tags(rev_csv, tag_sql, tag_def_sql, output_csv):
 
 if __name__ == "__main__":
     merge_revisions_with_tags(
-        rev_csv="../dumps/revisions_full.csv",
-        tag_sql="../dumps/sql/change_tag.sql",
-        tag_def_sql="../dumps/sql/change_tag_def.sql",
-        output_csv="../dumps/revisions_with_tags5.csv"
+        rev_csv="../dumps/revisions_full_20251101.csv",
+        tag_sql="../dumps/20251101/kowiki-20251101-change_tag.sql",
+        tag_def_sql="../dumps/20251101/kowiki-20251101-change_tag_def.sql",
+        output_csv="../dumps/revisions_with_tags_20251101.csv"
     )
 
 

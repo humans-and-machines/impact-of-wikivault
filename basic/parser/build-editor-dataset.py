@@ -46,9 +46,9 @@ def build_editor_dataset(rev_with_tags_csv, deploy_date, output_csv, date_offset
 
 if __name__ == "__main__":
     build_editor_dataset(
-        rev_with_tags_csv="../dumps/revisions_with_tags2.csv",
+        rev_with_tags_csv="../dumps/revisions_with_tags_20251101.csv",
         deploy_date="2025-04-30",
-        output_csv="../dumps/editor_level_stats2.csv",
+        output_csv="../dumps/editor_level_stats_20251101.csv",
         date_offset_month=3,
     )
 

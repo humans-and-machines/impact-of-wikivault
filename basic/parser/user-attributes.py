@@ -47,6 +47,6 @@ def build_user_attributes(sql_path, output_csv):
 
 if __name__ == "__main__":
     build_user_attributes(
-        sql_path="../dumps/sql/kowiki-20250901-user_groups.sql",
+        sql_path="../dumps/20251101/kowiki-20251101-user_groups.sql",
         output_csv="../dumps/user_attributes.csv"
     )

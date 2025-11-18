@@ -2,7 +2,7 @@ import mwxml, csv, glob, argparse, os
 
 def main(input_dir, output_path):
     files = sorted(glob.glob(os.path.join(
-        input_dir, "kowiki-20250901-pages-meta-history*.xml-*"
+        input_dir, "kowiki-20251101-pages-meta-history*.xml-*"
     )))
 
     with open(output_path, "w", newline="", encoding="utf-8") as out:
