@@ -8,7 +8,7 @@ Inputs
 ------
 1) pageviews parquet
    Required columns:
-   - date
+   - day
    - title
    - views
 
@@ -31,7 +31,7 @@ Inputs
 Outputs
 -------
 1) canonical pageviews parquet with columns:
-   - date
+   - day
    - page_id
    - title
    - target_namespace
@@ -40,7 +40,7 @@ Outputs
    - views_total
 
 2) match diagnostics parquet with columns:
-   - date
+   - day
    - title
    - views
    - match_type   (direct / redirect / unmatched)
@@ -64,7 +64,7 @@ from pathlib import Path
 import pandas as pd
 
 
-REQUIRED_PAGEVIEWS_COLS = {"date", "title", "views"}
+REQUIRED_PAGEVIEWS_COLS = {"day", "title", "views"}
 REQUIRED_REDIRECT_COLS = {
     "redirect_page_id",
     "redirect_namespace",
@@ -108,11 +108,11 @@ def normalize_title_series(s: pd.Series) -> pd.Series:
 def normalize_pageviews(pageviews: pd.DataFrame) -> pd.DataFrame:
     pageviews = pageviews.copy()
 
-    pageviews["date"] = pd.to_datetime(pageviews["date"], errors="coerce").dt.date
+    pageviews["day"] = pd.to_datetime(pageviews["day"], errors="coerce").dt.date
     pageviews["title"] = normalize_title_series(pageviews["title"])
     pageviews["views"] = pd.to_numeric(pageviews["views"], errors="coerce").fillna(0).astype("int64")
 
-    pageviews = pageviews.dropna(subset=["date", "title"]).copy()
+    pageviews = pageviews.dropna(subset=["day", "title"]).copy()
     pageviews = pageviews[pageviews["title"].str.len() > 0].copy()
 
     return pageviews
@@ -180,7 +180,7 @@ def build_canonical_pageviews(
 
     diagnostics_out : DataFrame
         Row-level matching results with columns:
-        - date
+        - day
         - title
         - views
         - match_type
@@ -252,7 +252,7 @@ def build_canonical_pageviews(
         "match_type",
     ] = "redirect"
 
-    diagnostics_out = pv[["date", "title", "views", "match_type"]].copy()
+    diagnostics_out = pv[["day", "title", "views", "match_type"]].copy()
 
     # Direct target-title views
     direct_hits = pv.loc[pv["match_type"] == "direct"].merge(
@@ -263,7 +263,7 @@ def build_canonical_pageviews(
 
     direct_agg = (
         direct_hits.groupby(
-            ["date", "page_id", "title", "target_namespace"],
+            ["day", "page_id", "title", "target_namespace"],
             as_index=False,
             sort=False,
         )["views"]
@@ -280,7 +280,7 @@ def build_canonical_pageviews(
 
     redirect_agg = (
         redirect_hits.groupby(
-            ["date", "page_id", "canonical_title", "target_namespace"],
+            ["day", "page_id", "canonical_title", "target_namespace"],
             as_index=False,
             sort=False,
         )["views"]
@@ -296,7 +296,7 @@ def build_canonical_pageviews(
     # Combine direct + redirect views at canonical page level
     canonical_out = direct_agg.merge(
         redirect_agg,
-        on=["date", "page_id", "title", "target_namespace"],
+        on=["day", "page_id", "title", "target_namespace"],
         how="outer",
     )
 
@@ -305,7 +305,7 @@ def build_canonical_pageviews(
     canonical_out["views_total"] = canonical_out["views_target"] + canonical_out["views_redirect"]
 
     canonical_out = canonical_out.sort_values(
-        ["date", "page_id"], kind="stable"
+        ["day", "page_id"], kind="stable"
     ).reset_index(drop=True)
 
     unmatched = pv.loc[pv["match_type"] == "unmatched"].copy()

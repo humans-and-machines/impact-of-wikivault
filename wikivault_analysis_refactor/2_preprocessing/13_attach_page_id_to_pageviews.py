@@ -61,7 +61,7 @@ def main():
     # -------------------------
     # Schema checks
     # -------------------------
-    required_pv = {"date", "title", "views"}
+    required_pv = {"day", "title", "views"}
     required_pa = {"page_id", "page_title", "page_namespace", "page_is_redirect"}
     required_rl = {"redirect_page_id", "target_page_id"}
 
@@ -247,7 +247,7 @@ def main():
     # Final column ordering
     # -------------------------
     final_cols = [
-        "date",
+        "day",
         "title",
         "views",
         "matched_page_id_raw",

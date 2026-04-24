@@ -1,0 +1,10 @@
+2026-04-24 12:33:09,622 | INFO | Loading matched_pairs: data/3_analysis/labor/matched_pairs_debug.parquet
+2026-04-24 12:33:10,069 | INFO | Loading treated_snapshot: data/3_analysis/labor/treated_event_snapshot_pre4.parquet
+2026-04-24 12:33:10,161 | INFO | Loading panel: data/3_analysis/labor/final_page_week_panel.parquet
+2026-04-24 12:33:26,458 | INFO | matched_pairs shape: (1805, 7)
+2026-04-24 12:33:26,458 | INFO | treated_snapshot shape: (1815, 27)
+2026-04-24 12:33:26,458 | INFO | panel shape: (43645101, 14)
+2026-04-24 12:33:26,474 | INFO | Building matched control features for 42 event weeks
+2026-04-24 13:07:04,230 | INFO | Saved matched feature table: data/3_analysis/labor/matched_feature_table.parquet
+2026-04-24 13:07:04,231 | INFO | shape: (1805, 25)
+2026-04-24 13:07:04,237 | INFO | Rows with any missing control feature: 0

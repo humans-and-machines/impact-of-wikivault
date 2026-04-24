@@ -1,0 +1,200 @@
+2026-04-22 14:41:42,579 | INFO | Loading treated snapshot from: data/3_analysis/labor/treated_event_snapshot_pre4.parquet
+2026-04-22 14:41:42,942 | INFO | treated_snapshot shape: 1,815 x 27
+2026-04-22 14:41:42,943 | INFO | Loading panel from: data/3_analysis/labor/final_page_week_panel.parquet
+2026-04-22 14:41:58,617 | INFO | panel shape: 43,645,101 x 14
+2026-04-22 14:41:58,617 | INFO | Starting full greedy matching...
+2026-04-22 14:41:58,617 | INFO | exact_cols=['created_month', 'en_exists_at_creation']
+2026-04-22 14:41:58,617 | INFO | distance_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'nonbot_edits_lag_1', 'pre4_nonbot_edits_sum', 'length_lag_1']
+2026-04-22 14:41:58,618 | INFO | log_transform_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'length_lag_1']
+2026-04-22 14:41:58,619 | INFO | caliper=None
+2026-04-22 14:41:58,626 | INFO | Treated sample size after filters: 300
+2026-04-22 14:43:33,543 | INFO | Built control snapshot for 2025-05-12 00:00:00+00:00 with 699,951 candidates before exact matching.
+2026-04-22 14:45:05,774 | INFO | Built control snapshot for 2025-05-19 00:00:00+00:00 with 700,411 candidates before exact matching.
+2026-04-22 14:46:44,074 | INFO | Built control snapshot for 2025-05-26 00:00:00+00:00 with 701,001 candidates before exact matching.
+2026-04-22 14:48:20,602 | INFO | Built control snapshot for 2025-06-02 00:00:00+00:00 with 701,481 candidates before exact matching.
+2026-04-22 14:50:12,750 | INFO | Built control snapshot for 2025-06-09 00:00:00+00:00 with 701,933 candidates before exact matching.
+2026-04-22 14:52:50,990 | INFO | Built control snapshot for 2025-06-16 00:00:00+00:00 with 702,837 candidates before exact matching.
+2026-04-22 14:52:51,141 | INFO | Processed 100 / 300 treated | matched=100 | unmatched=0 | used_controls=100
+2026-04-22 14:53:05,614 | INFO | Processed 200 / 300 treated | matched=200 | unmatched=0 | used_controls=200
+2026-04-22 14:53:19,725 | INFO | Processed 300 / 300 treated | matched=300 | unmatched=0 | used_controls=300
+2026-04-22 14:53:19,880 | INFO | Saved matched pairs to: data/3_analysis/labor/matched_pairs_debug.parquet
+2026-04-22 14:53:19,880 | INFO | Saved unmatched treated to: data/3_analysis/labor/unmatched_treated_debug.parquet
+2026-04-22 14:53:19,881 | INFO | === Final summary ===
+2026-04-22 14:53:19,881 | INFO | matched_pairs: 300
+2026-04-22 14:53:19,882 | INFO | unmatched_treated: 0
+2026-04-22 14:53:19,885 | INFO | distance_metric distribution:
+distance_metric
+mahalanobis    300
+2026-04-22 14:53:19,891 | INFO | distance summary:
+count    300.000000
+mean       0.930024
+std        8.980339
+min        0.001956
+25%        0.140981
+50%        0.228158
+75%        0.387346
+max      155.554822
+2026-04-22 15:01:32,244 | INFO | Loading treated snapshot from: data/3_analysis/labor/treated_event_snapshot_pre4.parquet
+2026-04-22 15:01:32,479 | INFO | treated_snapshot shape: 1,815 x 27
+2026-04-22 15:01:32,479 | INFO | Loading panel from: data/3_analysis/labor/final_page_week_panel.parquet
+2026-04-22 15:01:49,020 | INFO | panel shape: 43,645,101 x 14
+2026-04-22 15:01:49,020 | INFO | Starting full greedy matching...
+2026-04-22 15:01:49,020 | INFO | exact_cols=['created_month', 'en_exists_at_creation']
+2026-04-22 15:01:49,020 | INFO | distance_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'nonbot_edits_lag_1', 'pre4_nonbot_edits_sum', 'length_lag_1']
+2026-04-22 15:01:49,020 | INFO | log_transform_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'length_lag_1']
+2026-04-22 15:01:49,020 | INFO | caliper=None
+2026-04-22 15:01:49,027 | INFO | Treated sample size after filters: 1,808
+2026-04-22 15:04:13,338 | INFO | Built control snapshot for 2025-05-12 00:00:00+00:00 with 699,951 candidates before exact matching.
+2026-04-22 15:07:34,938 | INFO | Built control snapshot for 2025-05-19 00:00:00+00:00 with 700,411 candidates before exact matching.
+2026-04-22 15:10:50,942 | INFO | Built control snapshot for 2025-05-26 00:00:00+00:00 with 701,001 candidates before exact matching.
+2026-04-22 15:14:01,938 | INFO | Built control snapshot for 2025-06-02 00:00:00+00:00 with 701,481 candidates before exact matching.
+2026-04-22 15:16:49,156 | INFO | Built control snapshot for 2025-06-09 00:00:00+00:00 with 701,933 candidates before exact matching.
+2026-04-22 15:19:51,579 | INFO | Built control snapshot for 2025-06-16 00:00:00+00:00 with 702,837 candidates before exact matching.
+2026-04-22 15:19:51,715 | INFO | Processed 100 / 1,808 treated | matched=100 | unmatched=0 | used_controls=100
+2026-04-22 15:20:05,983 | INFO | Processed 200 / 1,808 treated | matched=200 | unmatched=0 | used_controls=200
+2026-04-22 15:20:22,054 | INFO | Processed 300 / 1,808 treated | matched=300 | unmatched=0 | used_controls=300
+2026-04-22 15:24:04,567 | INFO | Built control snapshot for 2025-06-23 00:00:00+00:00 with 703,409 candidates before exact matching.
+2026-04-22 15:24:07,587 | INFO | Processed 400 / 1,808 treated | matched=400 | unmatched=0 | used_controls=400
+2026-04-22 15:24:23,964 | INFO | Processed 500 / 1,808 treated | matched=500 | unmatched=0 | used_controls=500
+2026-04-22 15:27:04,191 | INFO | Built control snapshot for 2025-06-30 00:00:00+00:00 with 704,101 candidates before exact matching.
+2026-04-22 15:27:08,277 | INFO | Processed 600 / 1,808 treated | matched=600 | unmatched=0 | used_controls=600
+2026-04-22 15:28:57,947 | INFO | Built control snapshot for 2025-07-07 00:00:00+00:00 with 704,737 candidates before exact matching.
+2026-04-22 15:30:36,976 | INFO | Built control snapshot for 2025-07-14 00:00:00+00:00 with 705,383 candidates before exact matching.
+2026-04-22 15:30:37,379 | INFO | Processed 700 / 1,808 treated | matched=700 | unmatched=0 | used_controls=700
+2026-04-22 15:30:53,035 | INFO | Processed 800 / 1,808 treated | matched=800 | unmatched=0 | used_controls=800
+2026-04-22 15:32:36,890 | INFO | Built control snapshot for 2025-07-21 00:00:00+00:00 with 706,442 candidates before exact matching.
+2026-04-22 15:34:21,247 | INFO | Built control snapshot for 2025-07-28 00:00:00+00:00 with 708,272 candidates before exact matching.
+2026-04-22 15:34:25,935 | INFO | Processed 900 / 1,808 treated | matched=900 | unmatched=0 | used_controls=900
+2026-04-22 15:36:06,336 | INFO | Built control snapshot for 2025-08-04 00:00:00+00:00 with 709,564 candidates before exact matching.
+2026-04-22 15:36:12,674 | INFO | Processed 1,000 / 1,808 treated | matched=1,000 | unmatched=0 | used_controls=1,000
+2026-04-22 15:37:44,595 | INFO | Built control snapshot for 2025-08-11 00:00:00+00:00 with 710,587 candidates before exact matching.
+2026-04-22 15:39:18,236 | INFO | Built control snapshot for 2025-08-18 00:00:00+00:00 with 711,741 candidates before exact matching.
+2026-04-22 15:39:21,376 | INFO | Processed 1,100 / 1,808 treated | matched=1,100 | unmatched=0 | used_controls=1,100
+2026-04-22 15:40:54,719 | INFO | Built control snapshot for 2025-08-25 00:00:00+00:00 with 712,910 candidates before exact matching.
+2026-04-22 15:41:01,170 | INFO | Processed 1,200 / 1,808 treated | matched=1,200 | unmatched=0 | used_controls=1,200
+2026-04-22 15:42:26,836 | INFO | Built control snapshot for 2025-09-01 00:00:00+00:00 with 713,967 candidates before exact matching.
+2026-04-22 15:43:53,662 | INFO | Built control snapshot for 2025-09-08 00:00:00+00:00 with 714,583 candidates before exact matching.
+2026-04-22 15:45:25,877 | INFO | Built control snapshot for 2025-09-15 00:00:00+00:00 with 714,990 candidates before exact matching.
+2026-04-22 15:45:31,025 | INFO | Processed 1,300 / 1,808 treated | matched=1,300 | unmatched=0 | used_controls=1,300
+2026-04-22 15:46:58,075 | INFO | Built control snapshot for 2025-09-22 00:00:00+00:00 with 715,392 candidates before exact matching.
+2026-04-22 15:48:29,827 | INFO | Built control snapshot for 2025-09-29 00:00:00+00:00 with 715,781 candidates before exact matching.
+2026-04-22 15:50:03,233 | INFO | Built control snapshot for 2025-10-06 00:00:00+00:00 with 716,203 candidates before exact matching.
+2026-04-22 15:51:35,217 | INFO | Built control snapshot for 2025-10-13 00:00:00+00:00 with 716,599 candidates before exact matching.
+2026-04-22 15:53:01,646 | INFO | Built control snapshot for 2025-10-20 00:00:00+00:00 with 716,906 candidates before exact matching.
+2026-04-22 15:53:03,791 | INFO | Processed 1,400 / 1,808 treated | matched=1,400 | unmatched=0 | used_controls=1,400
+2026-04-22 15:54:29,099 | INFO | Built control snapshot for 2025-10-27 00:00:00+00:00 with 717,331 candidates before exact matching.
+2026-04-22 15:55:55,650 | INFO | Built control snapshot for 2025-11-03 00:00:00+00:00 with 717,820 candidates before exact matching.
+2026-04-22 15:57:23,434 | INFO | Built control snapshot for 2025-11-10 00:00:00+00:00 with 718,364 candidates before exact matching.
+2026-04-22 15:57:24,814 | INFO | Processed 1,500 / 1,808 treated | matched=1,500 | unmatched=0 | used_controls=1,500
+2026-04-22 15:58:47,900 | INFO | Built control snapshot for 2025-11-17 00:00:00+00:00 with 719,112 candidates before exact matching.
+2026-04-22 16:00:10,366 | INFO | Built control snapshot for 2025-11-24 00:00:00+00:00 with 720,098 candidates before exact matching.
+2026-04-22 16:01:30,628 | INFO | Built control snapshot for 2025-12-01 00:00:00+00:00 with 721,425 candidates before exact matching.
+2026-04-22 16:02:48,014 | INFO | Built control snapshot for 2025-12-08 00:00:00+00:00 with 722,135 candidates before exact matching.
+2026-04-22 16:02:49,087 | INFO | Processed 1,600 / 1,808 treated | matched=1,600 | unmatched=0 | used_controls=1,600
+2026-04-22 16:04:04,463 | INFO | Built control snapshot for 2025-12-15 00:00:00+00:00 with 722,925 candidates before exact matching.
+2026-04-22 16:05:32,472 | INFO | Built control snapshot for 2025-12-22 00:00:00+00:00 with 723,762 candidates before exact matching.
+2026-04-22 16:07:18,162 | INFO | Built control snapshot for 2025-12-29 00:00:00+00:00 with 724,195 candidates before exact matching.
+2026-04-22 16:09:17,928 | INFO | Built control snapshot for 2026-01-05 00:00:00+00:00 with 724,747 candidates before exact matching.
+2026-04-22 16:11:09,003 | INFO | Built control snapshot for 2026-01-12 00:00:00+00:00 with 725,219 candidates before exact matching.
+2026-04-22 16:11:10,525 | INFO | Processed 1,700 / 1,808 treated | matched=1,700 | unmatched=0 | used_controls=1,700
+2026-04-22 16:12:33,661 | INFO | Built control snapshot for 2026-01-19 00:00:00+00:00 with 725,671 candidates before exact matching.
+2026-04-22 16:13:55,830 | INFO | Built control snapshot for 2026-01-26 00:00:00+00:00 with 726,113 candidates before exact matching.
+2026-04-22 16:15:18,276 | INFO | Built control snapshot for 2026-02-02 00:00:00+00:00 with 726,686 candidates before exact matching.
+2026-04-22 16:16:39,892 | INFO | Built control snapshot for 2026-02-09 00:00:00+00:00 with 727,271 candidates before exact matching.
+2026-04-22 16:18:03,317 | INFO | Built control snapshot for 2026-02-16 00:00:00+00:00 with 727,734 candidates before exact matching.
+2026-04-22 16:19:23,930 | INFO | Built control snapshot for 2026-02-23 00:00:00+00:00 with 728,111 candidates before exact matching.
+2026-04-22 16:19:24,556 | INFO | Processed 1,800 / 1,808 treated | matched=1,800 | unmatched=0 | used_controls=1,800
+2026-04-22 16:20:00,104 | INFO | Built control snapshot for 2026-03-02 00:00:00+00:00 with 0 candidates before exact matching.
+2026-04-22 16:36:24,872 | INFO | Loading treated snapshot from: data/3_analysis/labor/treated_event_snapshot_pre4.parquet
+2026-04-22 16:36:25,784 | INFO | treated_snapshot shape: 1,815 x 27
+2026-04-22 16:36:25,785 | INFO | Loading panel from: data/3_analysis/labor/final_page_week_panel.parquet
+2026-04-22 16:36:36,589 | INFO | panel shape: 43,645,101 x 14
+2026-04-22 16:36:36,589 | INFO | Starting full greedy matching...
+2026-04-22 16:36:36,590 | INFO | exact_cols=['created_month', 'en_exists_at_creation']
+2026-04-22 16:36:36,590 | INFO | distance_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'nonbot_edits_lag_1', 'pre4_nonbot_edits_sum', 'length_lag_1']
+2026-04-22 16:36:36,590 | INFO | log_transform_cols=['pageviews_lag_1', 'pre4_pageviews_mean', 'length_lag_1']
+2026-04-22 16:36:36,606 | INFO | caliper=None
+2026-04-22 16:36:39,359 | INFO | Treated sample size after filters: 1,805
+2026-04-22 16:38:25,412 | INFO | Built control snapshot for 2025-05-12 00:00:00+00:00 with 699,951 candidates before exact matching.
+2026-04-22 16:40:46,469 | INFO | Built control snapshot for 2025-05-19 00:00:00+00:00 with 700,411 candidates before exact matching.
+2026-04-22 16:42:43,570 | INFO | Built control snapshot for 2025-05-26 00:00:00+00:00 with 701,001 candidates before exact matching.
+2026-04-22 16:44:49,606 | INFO | Built control snapshot for 2025-06-02 00:00:00+00:00 with 701,481 candidates before exact matching.
+2026-04-22 16:46:57,441 | INFO | Built control snapshot for 2025-06-09 00:00:00+00:00 with 701,933 candidates before exact matching.
+2026-04-22 16:49:06,370 | INFO | Built control snapshot for 2025-06-16 00:00:00+00:00 with 702,837 candidates before exact matching.
+2026-04-22 16:49:06,529 | INFO | Processed 100 / 1,805 treated | matched=100 | unmatched=0 | used_controls=100
+2026-04-22 16:49:20,713 | INFO | Processed 200 / 1,805 treated | matched=200 | unmatched=0 | used_controls=200
+2026-04-22 16:49:34,338 | INFO | Processed 300 / 1,805 treated | matched=300 | unmatched=0 | used_controls=300
+2026-04-22 16:51:34,485 | INFO | Built control snapshot for 2025-06-23 00:00:00+00:00 with 703,409 candidates before exact matching.
+2026-04-22 16:51:37,641 | INFO | Processed 400 / 1,805 treated | matched=400 | unmatched=0 | used_controls=400
+2026-04-22 16:51:54,698 | INFO | Processed 500 / 1,805 treated | matched=500 | unmatched=0 | used_controls=500
+2026-04-22 16:53:51,154 | INFO | Built control snapshot for 2025-06-30 00:00:00+00:00 with 704,101 candidates before exact matching.
+2026-04-22 16:53:55,454 | INFO | Processed 600 / 1,805 treated | matched=600 | unmatched=0 | used_controls=600
+2026-04-22 16:56:01,480 | INFO | Built control snapshot for 2025-07-07 00:00:00+00:00 with 704,737 candidates before exact matching.
+2026-04-22 16:58:49,902 | INFO | Built control snapshot for 2025-07-14 00:00:00+00:00 with 705,383 candidates before exact matching.
+2026-04-22 16:58:51,325 | INFO | Processed 700 / 1,805 treated | matched=700 | unmatched=0 | used_controls=700
+2026-04-22 16:59:10,260 | INFO | Processed 800 / 1,805 treated | matched=800 | unmatched=0 | used_controls=800
+2026-04-22 17:02:34,531 | INFO | Built control snapshot for 2025-07-21 00:00:00+00:00 with 706,442 candidates before exact matching.
+2026-04-22 17:06:12,888 | INFO | Built control snapshot for 2025-07-28 00:00:00+00:00 with 708,272 candidates before exact matching.
+2026-04-22 17:06:18,166 | INFO | Processed 900 / 1,805 treated | matched=900 | unmatched=0 | used_controls=900
+2026-04-22 17:10:05,705 | INFO | Built control snapshot for 2025-08-04 00:00:00+00:00 with 709,564 candidates before exact matching.
+2026-04-22 17:10:10,810 | INFO | Processed 1,000 / 1,805 treated | matched=1,000 | unmatched=0 | used_controls=1,000
+2026-04-22 17:13:54,243 | INFO | Built control snapshot for 2025-08-11 00:00:00+00:00 with 710,587 candidates before exact matching.
+2026-04-22 17:17:30,081 | INFO | Built control snapshot for 2025-08-18 00:00:00+00:00 with 711,741 candidates before exact matching.
+2026-04-22 17:17:33,662 | INFO | Processed 1,100 / 1,805 treated | matched=1,100 | unmatched=0 | used_controls=1,100
+2026-04-22 17:20:40,195 | INFO | Built control snapshot for 2025-08-25 00:00:00+00:00 with 712,910 candidates before exact matching.
+2026-04-22 17:20:46,921 | INFO | Processed 1,200 / 1,805 treated | matched=1,200 | unmatched=0 | used_controls=1,200
+2026-04-22 17:23:31,125 | INFO | Built control snapshot for 2025-09-01 00:00:00+00:00 with 713,967 candidates before exact matching.
+2026-04-22 17:25:44,209 | INFO | Built control snapshot for 2025-09-08 00:00:00+00:00 with 714,583 candidates before exact matching.
+2026-04-22 17:27:49,604 | INFO | Built control snapshot for 2025-09-15 00:00:00+00:00 with 714,990 candidates before exact matching.
+2026-04-22 17:27:54,134 | INFO | Processed 1,300 / 1,805 treated | matched=1,300 | unmatched=0 | used_controls=1,300
+2026-04-22 17:29:48,570 | INFO | Built control snapshot for 2025-09-22 00:00:00+00:00 with 715,392 candidates before exact matching.
+2026-04-22 17:31:51,522 | INFO | Built control snapshot for 2025-09-29 00:00:00+00:00 with 715,781 candidates before exact matching.
+2026-04-22 17:33:56,697 | INFO | Built control snapshot for 2025-10-06 00:00:00+00:00 with 716,203 candidates before exact matching.
+2026-04-22 17:35:55,381 | INFO | Built control snapshot for 2025-10-13 00:00:00+00:00 with 716,599 candidates before exact matching.
+2026-04-22 17:38:02,196 | INFO | Built control snapshot for 2025-10-20 00:00:00+00:00 with 716,906 candidates before exact matching.
+2026-04-22 17:38:05,145 | INFO | Processed 1,400 / 1,805 treated | matched=1,400 | unmatched=0 | used_controls=1,400
+2026-04-22 17:40:04,538 | INFO | Built control snapshot for 2025-10-27 00:00:00+00:00 with 717,331 candidates before exact matching.
+2026-04-22 17:42:05,691 | INFO | Built control snapshot for 2025-11-03 00:00:00+00:00 with 717,820 candidates before exact matching.
+2026-04-22 17:44:04,153 | INFO | Built control snapshot for 2025-11-10 00:00:00+00:00 with 718,364 candidates before exact matching.
+2026-04-22 17:44:07,538 | INFO | Processed 1,500 / 1,805 treated | matched=1,500 | unmatched=0 | used_controls=1,500
+2026-04-22 17:46:02,135 | INFO | Built control snapshot for 2025-11-17 00:00:00+00:00 with 719,112 candidates before exact matching.
+2026-04-22 17:47:53,750 | INFO | Built control snapshot for 2025-11-24 00:00:00+00:00 with 720,098 candidates before exact matching.
+2026-04-22 17:49:46,249 | INFO | Built control snapshot for 2025-12-01 00:00:00+00:00 with 721,425 candidates before exact matching.
+2026-04-22 17:51:34,587 | INFO | Built control snapshot for 2025-12-08 00:00:00+00:00 with 722,135 candidates before exact matching.
+2026-04-22 17:51:36,008 | INFO | Processed 1,600 / 1,805 treated | matched=1,600 | unmatched=0 | used_controls=1,600
+2026-04-22 17:53:17,117 | INFO | Built control snapshot for 2025-12-15 00:00:00+00:00 with 722,925 candidates before exact matching.
+2026-04-22 17:55:09,441 | INFO | Built control snapshot for 2025-12-22 00:00:00+00:00 with 723,762 candidates before exact matching.
+2026-04-22 17:57:00,779 | INFO | Built control snapshot for 2025-12-29 00:00:00+00:00 with 724,195 candidates before exact matching.
+2026-04-22 17:58:53,647 | INFO | Built control snapshot for 2026-01-05 00:00:00+00:00 with 724,747 candidates before exact matching.
+2026-04-22 18:00:40,242 | INFO | Built control snapshot for 2026-01-12 00:00:00+00:00 with 725,219 candidates before exact matching.
+2026-04-22 18:00:42,233 | INFO | Processed 1,700 / 1,805 treated | matched=1,700 | unmatched=0 | used_controls=1,700
+2026-04-22 18:02:19,506 | INFO | Built control snapshot for 2026-01-19 00:00:00+00:00 with 725,671 candidates before exact matching.
+2026-04-22 18:04:01,271 | INFO | Built control snapshot for 2026-01-26 00:00:00+00:00 with 726,113 candidates before exact matching.
+2026-04-22 18:05:44,330 | INFO | Built control snapshot for 2026-02-02 00:00:00+00:00 with 726,686 candidates before exact matching.
+2026-04-22 18:07:20,391 | INFO | Built control snapshot for 2026-02-09 00:00:00+00:00 with 727,271 candidates before exact matching.
+2026-04-22 18:08:54,176 | INFO | Built control snapshot for 2026-02-16 00:00:00+00:00 with 727,734 candidates before exact matching.
+2026-04-22 18:10:23,815 | INFO | Built control snapshot for 2026-02-23 00:00:00+00:00 with 728,111 candidates before exact matching.
+2026-04-22 18:10:24,472 | INFO | Processed 1,800 / 1,805 treated | matched=1,800 | unmatched=0 | used_controls=1,800
+2026-04-22 18:10:25,393 | INFO | Processed 1,805 / 1,805 treated | matched=1,805 | unmatched=0 | used_controls=1,805
+2026-04-22 18:10:26,224 | INFO | Saved matched pairs to: data/3_analysis/labor/matched_pairs_debug.parquet
+2026-04-22 18:10:26,224 | INFO | Saved unmatched treated to: data/3_analysis/labor/unmatched_treated_debug.parquet
+2026-04-22 18:10:26,225 | INFO | === Final summary ===
+2026-04-22 18:10:26,225 | INFO | matched_pairs: 1,805
+2026-04-22 18:10:26,225 | INFO | unmatched_treated: 0
+2026-04-22 18:10:26,228 | INFO | distance_metric distribution:
+distance_metric
+mahalanobis    1801
+euclidean         4
+2026-04-22 18:10:26,296 | INFO | distance summary:
+count    1805.000000
+mean        0.608001
+std         4.544086
+min         0.000000
+25%         0.136164
+50%         0.213444
+75%         0.357966
+max       155.554822
+2026-04-22 18:10:26,299 | INFO | fallback_reason distribution:
+fallback_reason
+NaN                   1801
+candidate_count<30       4

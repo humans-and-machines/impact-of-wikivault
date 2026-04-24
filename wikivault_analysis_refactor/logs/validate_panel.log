@@ -1,0 +1,50 @@
+Loading panel from: data/3_analysis/labor/final_page_week_panel.parquet
+=== Validation start ===
+panel_start: 2024-12-30 00:00:00+00:00
+panel_end:   2026-02-23 00:00:00+00:00
+rows:        43,645,101
+
+[1] Duplicate (page_id, week) rows: 0
+[2] Observed week range: 2024-12-30 00:00:00+00:00 -> 2026-02-23 00:00:00+00:00
+[3] weeks_from_wv mismatches among WV rows: 0
+[3b] Non-WV rows with non-null weeks_from_wv: 0
+[4] Rows with first_wv_edit_week present but has_wv_edit=False: 0
+[5] Rows where en_exists_at_creation=True but en_exists_by_week=False: 0
+[6] Monotonicity violations in en_exists_by_week: 0
+[7] Negative values in pageviews_week: 0
+[7] Negative values in nonbot_edits_week: 0
+[7] Negative values in added_bytes_week: 0
+[7] Negative values in removed_bytes_week: 0
+[7] Negative values in reverts_week: 0
+[8] Negative non-null values in length_week_end: 0
+
+=== Soft summaries ===
+Missing share of length_week_end: 0.0000%
+Share of zero pageviews_week:     21.1413%
+Share of zero nonbot_edits_week:  98.6426%
+Share of zero reverts_week:       99.8603%
+
+=== Distribution summaries ===
+       pageviews_week  nonbot_edits_week  ...  removed_bytes_week  reverts_week
+count    4.364510e+07       4.364510e+07  ...        4.364510e+07  4.364510e+07
+mean     1.932673e+01       3.039920e-02  ...        3.877109e+00  2.213330e-03
+std      4.527864e+02       5.613015e-01  ...        8.677038e+02  1.721651e-01
+min      0.000000e+00       0.000000e+00  ...        0.000000e+00  0.000000e+00
+25%      1.000000e+00       0.000000e+00  ...        0.000000e+00  0.000000e+00
+50%      3.000000e+00       0.000000e+00  ...        0.000000e+00  0.000000e+00
+75%      1.000000e+01       0.000000e+00  ...        0.000000e+00  0.000000e+00
+max      1.340079e+06       8.190000e+02  ...        2.118558e+06  8.160000e+02
+
+[8 rows x 5 columns]
+
+count      43645101.0
+mean      4809.458708
+std      11214.785141
+min               6.0
+25%            1173.0
+50%            2285.0
+75%            4567.0
+max         1865230.0
+Name: length_week_end, dtype: Float64
+
+All hard checks passed.
