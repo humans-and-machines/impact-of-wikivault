@@ -5,7 +5,7 @@ set -u
 
 if [ -z "${1:-}" ]; then
     echo "Error: Date parameter required"
-    echo "Usage: $0 YYYYMMDD [page change_tag change_tag_def user user_groups]"
+    echo "Usage: $0 YYYYMMDD [categorylinks]"
     exit 1
 fi
 
@@ -13,13 +13,13 @@ DATE="$1"
 shift || true
 
 BASE_URL="https://dumps.wikimedia.org/kowiki/${DATE}"
-TARGET_DIR="/n/fs/hamcore/inhwa/ko-wiki/wikivault_analysis_refactor/data/raw/${DATE}"
+TARGET_DIR="/n/fs/hamcore/inhwa/ko-wiki/wikivault_analysis_refactor/data/1_raw/20260301/sql"
 
 mkdir -p "$TARGET_DIR"
 cd "$TARGET_DIR"
 
 if [ "$#" -eq 0 ]; then
-    FILE_KEYS=(page change_tag change_tag_def user user_groups)
+    FILE_KEYS=(categorylinks)
 else
     FILE_KEYS=("$@")
 fi
