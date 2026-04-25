@@ -35,11 +35,13 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-
+import re
 
 # ============================================================
 # Helpers
 # ============================================================
+
+TEMP_ACCOUNT_PATTERN = re.compile(r"^~20\d{2}-")
 
 def floor_to_monday(ts: pd.Series) -> pd.Series:
     """
@@ -309,6 +311,41 @@ def build_weekly_edit_aggregates(edits: pd.DataFrame) -> pd.DataFrame:
     weekly["removed_bytes_week"] = weekly["removed_bytes_week"].astype("int64")
     return weekly
 
+def build_weekly_logged_in_editor_counts(edits: pd.DataFrame) -> pd.DataFrame:
+    """
+    Count unique logged-in non-bot editors per page-week.
+
+    Logged-in editor definition:
+    - user_id is not null
+    - user_text is not a temp account, e.g. ^~20\\d{2}-
+    - is_bot == False
+    """
+    required = ["page_id", "timestamp", "user_id", "user_text", "is_bot"]
+    require_columns(edits, required, "edits")
+
+    rev = edits.copy()
+    rev["timestamp"] = pd.to_datetime(rev["timestamp"], utc=True, errors="coerce")
+    rev = rev.loc[rev["timestamp"].notna()].copy()
+
+    rev["week"] = floor_to_monday(rev["timestamp"])
+    rev["is_bot"] = rev["is_bot"].fillna(False).astype(bool)
+
+    rev["user_text"] = rev["user_text"].astype("string")
+    rev["is_temp_account"] = rev["user_text"].str.match(TEMP_ACCOUNT_PATTERN, na=False)
+
+    rev_logged_in = rev.loc[
+        (~rev["is_bot"]) &
+        (rev["user_id"].notna()) &
+        (~rev["is_temp_account"])
+    ].copy()
+
+    weekly = (
+        rev_logged_in.groupby(["page_id", "week"], as_index=False)
+        .agg(unique_logged_in_editors_week=("user_id", "nunique"))
+    )
+
+    weekly["unique_logged_in_editors_week"] = weekly["unique_logged_in_editors_week"].astype("int64")
+    return weekly
 
 def build_weekly_reverts_sha1(edits: pd.DataFrame) -> pd.DataFrame:
     """
@@ -343,6 +380,7 @@ def merge_flow_components_onto_panel(
     weekly_pageviews: pd.DataFrame,
     weekly_edits: pd.DataFrame,
     weekly_reverts: pd.DataFrame,
+    weekly_logged_in_editors: pd.DataFrame,
 ) -> pd.DataFrame:
     require_columns(skeleton, ["page_id", "week"], "skeleton")
     require_columns(weekly_pageviews, ["page_id", "week", "pageviews_week"], "weekly_pageviews")
@@ -352,12 +390,18 @@ def merge_flow_components_onto_panel(
         "weekly_edits",
     )
     require_columns(weekly_reverts, ["page_id", "week", "reverts_week"], "weekly_reverts")
+    require_columns(
+        weekly_logged_in_editors,
+        ["page_id", "week", "unique_logged_in_editors_week"],
+        "weekly_logged_in_editors",
+    )
 
     out = (
         skeleton
         .merge(weekly_pageviews, on=["page_id", "week"], how="left")
         .merge(weekly_edits, on=["page_id", "week"], how="left")
         .merge(weekly_reverts, on=["page_id", "week"], how="left")
+        .merge(weekly_logged_in_editors, on=["page_id", "week"], how="left")
     )
 
     fill_zero_cols = [
@@ -366,12 +410,12 @@ def merge_flow_components_onto_panel(
         "added_bytes_week",
         "removed_bytes_week",
         "reverts_week",
+        "unique_logged_in_editors_week",
     ]
     for col in fill_zero_cols:
         out[col] = out[col].fillna(0).astype("int64")
 
     return out
-
 
 # ============================================================
 # Step 4. length_week_end
@@ -530,6 +574,7 @@ def run_validation_checks(
         "week",
         "has_wv_edit",
         "first_wv_edit_week",
+        "unique_logged_in_editors_week",
         "weeks_from_wv",
         "en_exists_at_creation",
         "en_exists_by_week",
@@ -593,6 +638,7 @@ def run_validation_checks(
     nonnegative_cols = [
         "pageviews_week",
         "nonbot_edits_week",
+        "unique_logged_in_editors_week",
         "added_bytes_week",
         "removed_bytes_week",
         "reverts_week",
@@ -701,12 +747,15 @@ def main() -> None:
     weekly_pageviews = build_weekly_pageviews(pageviews)
     weekly_edits = build_weekly_edit_aggregates(edits)
     weekly_reverts = build_weekly_reverts_sha1(edits)
+    weekly_logged_in_editors = build_weekly_logged_in_editor_counts(edits)
+
 
     panel = merge_flow_components_onto_panel(
         skeleton=skeleton,
         weekly_pageviews=weekly_pageviews,
         weekly_edits=weekly_edits,
         weekly_reverts=weekly_reverts,
+        weekly_logged_in_editors=weekly_logged_in_editors,
     )
 
     # Step 4: add length
@@ -736,6 +785,7 @@ def main() -> None:
             "added_bytes_week",
             "removed_bytes_week",
             "reverts_week",
+            "unique_logged_in_editors_week",
             "first_wv_edit_week",
             "has_wv_edit",
             "weeks_from_wv",
@@ -785,6 +835,7 @@ def main() -> None:
     print(panel[[
         "pageviews_week",
         "nonbot_edits_week",
+        "unique_logged_in_editors_week",
         "added_bytes_week",
         "removed_bytes_week",
         "reverts_week",
