@@ -15,7 +15,41 @@ from sklearn.preprocessing import StandardScaler
 # ============================================================
 # Logging
 # ============================================================
+TOPIC_COLS = [
+    "topic_People",
+    "topic_Place",
+    "topic_History",
+    "topic_Science",
+    "topic_Technology",
+    "topic_Culture",
+    "topic_Politics_Law",
+    "topic_Sports",
+    "topic_Economy_Business",
+    "topic_Education",
+    "topic_Transport",
+    "topic_Religion",
+    "topic_Organization",
+]
 
+def attach_page_topics(df: pd.DataFrame, page_topic: pd.DataFrame) -> pd.DataFrame:
+    # Avoid _x/_y suffixes if df already has topic columns
+    drop_cols = ["n_topics", "has_any_topic"] + TOPIC_COLS
+    df_clean = df.drop(columns=[c for c in drop_cols if c in df.columns], errors="ignore")
+
+    keep_cols = ["page_id", "n_topics", "has_any_topic"] + TOPIC_COLS
+    page_topic_clean = page_topic[keep_cols].drop_duplicates("page_id").copy()
+
+    out = df_clean.merge(page_topic_clean, on="page_id", how="left")
+
+    for col in TOPIC_COLS:
+        out[col] = out[col].fillna(False).astype(bool)
+
+    out["n_topics"] = out["n_topics"].fillna(0).astype(int)
+    out["has_any_topic"] = out["has_any_topic"].fillna(False).astype(bool)
+
+    print(out.columns.tolist())
+
+    return out
 def setup_logger(log_path: Path) -> None:
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
@@ -90,17 +124,22 @@ def build_control_snapshot_pre4_for_anchor_week(
         return pd.DataFrame()
 
     # Support
-    support = (
-        pre.groupby("page_id", as_index=False)
-        .agg(
-            event_week=("week", lambda s: anchor_week),
-            created_month=("created_month", "first"),
-            en_exists_at_creation=("en_exists_at_creation", "first"),
-            pre_weeks_observed=("week", "nunique"),
-        )
-    )
-    support["has_full_pre4"] = support["pre_weeks_observed"].eq(4)
+    optional_topic_cols = ["has_any_topic", "n_topics"] + TOPIC_COLS
+    keep_topic_cols = [c for c in optional_topic_cols if c in pre.columns]
 
+    support_agg = {
+        "event_week": ("week", lambda s: anchor_week),
+        "created_month": ("created_month", "first"),
+        "en_exists_at_creation": ("en_exists_at_creation", "first"),
+        "pre_weeks_observed": ("week", "nunique"),
+    }
+
+    for col in keep_topic_cols:
+        support_agg[col] = (col, "first")
+
+    support = pre.groupby("page_id", as_index=False).agg(**support_agg)
+    support["has_full_pre4"] = support["pre_weeks_observed"].eq(4)
+    
     # lag_1
     lag1 = pre.loc[pre["rel_week"] == -1, [
         "page_id",
@@ -171,6 +210,8 @@ def match_one_treated(
     min_candidates_for_mahalanobis: int = 30,
     variance_epsilon: float = 1e-12,
     max_condition_number: float = 1e8,
+    require_shared_topic: bool = False,
+    topic_cols: list[str] | None = None
 ) -> dict | None:
     """
     Match one treated row to one control row using:
@@ -190,7 +231,30 @@ def match_one_treated(
 
     if cand.empty:
         return None
+    
+    candidate_count_after_exact = int(len(cand))
 
+    # Shared-topic hard constraint.
+    # Other-only pages are excluded because has_any_topic=False.
+    if require_shared_topic:
+        if topic_cols is None:
+            raise ValueError("topic_cols must be provided when require_shared_topic=True")
+
+        if not bool(treated_row.get("has_any_topic", False)):
+            return None
+
+        cand = cand.loc[cand["has_any_topic"]].copy()
+        if cand.empty:
+            return None
+
+        treated_vec = treated_row[topic_cols].astype(bool).to_numpy()
+        control_mat = cand[topic_cols].astype(bool).to_numpy()
+
+        shared_counts = (control_mat & treated_vec).sum(axis=1)
+        cand = cand.loc[shared_counts >= 1].copy()
+
+        if cand.empty:
+            return None
     # Drop rows missing distance features
     if treated_row[distance_cols].isna().any():
         return None
@@ -199,7 +263,7 @@ def match_one_treated(
     if cand.empty:
         return None
 
-    candidate_count = int(len(cand))
+    candidate_count_after_topic = int(len(cand))
 
     treated_features = treated_row[distance_cols].copy()
     control_features = cand[distance_cols].copy()
@@ -218,7 +282,7 @@ def match_one_treated(
     use_mahalanobis = True
     fallback_reason = None
 
-    if candidate_count < min_candidates_for_mahalanobis:
+    if candidate_count_after_topic < min_candidates_for_mahalanobis:
         use_mahalanobis = False
         fallback_reason = f"candidate_count<{min_candidates_for_mahalanobis}"
 
@@ -283,8 +347,13 @@ def match_one_treated(
         "event_week": treated_row["event_week"],
         "distance": best_dist,
         "distance_metric": metric_name,
-        "candidate_count_after_exact": candidate_count,
+        "candidate_count_after_exact": candidate_count_after_exact,
+        "candidate_count_after_topic": candidate_count_after_topic
     }
+    if require_shared_topic:
+        out["treated_n_topics"] = int(treated_row.get("n_topics", 0))
+        out["control_n_topics"] = int(best_control.get("n_topics", 0))
+
 
     if fallback_reason is not None:
         out["fallback_reason"] = fallback_reason
@@ -307,6 +376,8 @@ def run_full_greedy_matcher(
     require_full_pre4: bool = True,
     min_candidates_for_mahalanobis: int = 30,
     max_treated: int | None = None,
+    require_shared_topic: bool = False,
+    topic_cols: list[str] | None= None,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """
     Greedy 1:1 matching without replacement.
@@ -374,6 +445,8 @@ def run_full_greedy_matcher(
             caliper=caliper,
             log_transform_cols=log_transform_cols,
             min_candidates_for_mahalanobis=min_candidates_for_mahalanobis,
+            require_shared_topic=require_shared_topic,
+            topic_cols=topic_cols,
         )
 
         if res is None:
@@ -381,6 +454,8 @@ def run_full_greedy_matcher(
                 "treated_page_id": row["page_id"],
                 "event_week": row["event_week"],
                 "created_month": row["created_month"],
+                "has_any_topic": row.get("has_any_topic", False),
+                "n_topics": row.get("n_topics", 0),
                 "reason": "no_match_found",
             })
         else:
@@ -458,6 +533,17 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Optional caliper. Leave unset for first full run.",
     )
+    parser.add_argument(
+        "--page-topic-path",
+        type=Path,
+        default=None,
+        help="Optional path to page_topic_features.parquet",
+    )
+    parser.add_argument(
+        "--require-shared-topic",
+        action="store_true",
+        help="Require treated/control to share at least one topical label. Other-only pages are unmatched.",
+    )
     return parser.parse_args()
 
 
@@ -473,6 +559,28 @@ def main() -> None:
     panel = pd.read_parquet(args.panel_path)
     logging.info("panel shape: %s x %s", f"{len(panel):,}", panel.shape[1])
 
+    if args.require_shared_topic:
+        if args.page_topic_path is None:
+            raise ValueError("page_topic_path must be provided when require_shared_topic=True")
+
+        logging.info("Loading page topic features from: %s", args.page_topic_path)
+        page_topic = pd.read_parquet(args.page_topic_path)
+        
+        needed_topic_cols = ["page_id", "n_topics", "has_any_topic"] + TOPIC_COLS
+        missing = [c for c in needed_topic_cols if c not in page_topic.columns]
+        if missing:
+            raise ValueError(f"Missing columns in page_topic: {missing}")
+        
+        page_topic = page_topic[needed_topic_cols].copy()
+
+        logging.info("Merging page topic features into treated snapshot and panel...")
+        treated_snapshot = attach_page_topics(treated_snapshot, page_topic)
+        panel = attach_page_topics(panel, page_topic)
+
+        logging.info(
+            "Treated as any_topic mean: %.4f",
+            treated_snapshot["has_any_topic"].mean()
+        )
     exact_cols = [
         "created_month",
         "en_exists_at_creation",
@@ -509,6 +617,8 @@ def main() -> None:
         require_full_pre4=True,
         min_candidates_for_mahalanobis=30,
         max_treated=args.max_treated,
+        require_shared_topic=args.require_shared_topic,
+        topic_cols=TOPIC_COLS if args.require_shared_topic else None,
     )
 
     args.output_matched_path.parent.mkdir(parents=True, exist_ok=True)

@@ -5,7 +5,7 @@ set -u
 
 if [ -z "${1:-}" ]; then
     echo "Error: Date parameter required"
-    echo "Usage: $0 YYYYMMDD [categorylinks]"
+    echo "Usage: $0 YYYYMMDD [linktarget]"
     exit 1
 fi
 
@@ -19,7 +19,7 @@ mkdir -p "$TARGET_DIR"
 cd "$TARGET_DIR"
 
 if [ "$#" -eq 0 ]; then
-    FILE_KEYS=(categorylinks)
+    FILE_KEYS=(linktarget)
 else
     FILE_KEYS=("$@")
 fi
