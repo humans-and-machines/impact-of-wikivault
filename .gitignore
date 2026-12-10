@@ -1,6 +1,53 @@
-/basic
-/reference
-/tmp
-/wikivault_analysis
-/wikivault_analysis_refactor/data
-.venv
+# Include source and notebooks in the workflow directories.
+*
+!*/
+!*.py
+!*.sh
+!*.ipynb
+
+# Allow only the project workflow directories and root documentation.
+/*
+!/1_data_fetching/
+!/2_preprocessing/
+!/3_dataset_creation/
+!/4_analysis/
+!/5_results/
+!/.gitignore
+!/README.md
+!/AGENTS.md
+
+# Keep local data, logs, caches, and environments out of Git.
+**/data/
+**/logs/
+**/__pycache__/
+**/.ipynb_checkpoints/
+**/.venv/
+**/venv/
+**/.*/
+**/.*.py
+**/.*.sh
+**/.*.ipynb
+!/.gitignore
+
+# Keep the empty notebook placeholder local.
+/4_analysis/top_control_pages.ipynb
+
+# Private WikiVault call and request material.
+/6_api/
+**/summarize_wv_api_requests.py
+**/*wv_api_request*
+**/*wikivault_api_request*
+**/*wv_call_request*
+**/*wikivault_call_request*
+/data/1_raw/api_log/
+**/api_translate.log
+**/api_create.log
+
+# Local copies of older or deferred workflows.
+/local_archive/
+
+# Analysis variants pending verification.
+/local_review/
+
+# Exact local backups of legacy GitHub files.
+/local_github_backup/
