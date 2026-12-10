@@ -1,22 +1,25 @@
 #!/bin/bash
 
-# Usage: ./get_dumps_xml.sh YYYYMMDD [--clean]
-# Example: ./get_dumps_xml.sh 20260201 --clean
+# Usage: ./get_dumps_xml.sh YYYYMMDD DUMP_TYPE [--clean]
+# Example: ./get_dumps_xml.sh 20260201 -pages-meta-history
 
-if [ -z "$1" ]; then
+if [ "$#" -lt 2 ]; then
   echo "Error: Date parameter required"
-  echo "Usage: $0 YYYYMMDD [--clean]"
-  echo "Example: $0 20260201 --clean"
+  echo "Usage: $0 YYYYMMDD DUMP_TYPE [--clean]"
+  echo "Example: $0 20260201 -pages-meta-history"
   exit 1
 fi
 
 DATE="$1"
-DO_CLEAN=true
-# if [ "${2:-}" = "--clean" ]; then
-#   DO_CLEAN=true
-# fi
+TYPE="$2"
+DO_CLEAN=false
+if [ "${3:-}" = "--clean" ]; then
+  DO_CLEAN=true
+fi
 BASE_URL="https://dumps.wikimedia.org/kowiki/${DATE}"
-TARGET_DIR="/n/fs/hamcore/inhwa/ko-wiki/wikivault_analysis_refactor/data/raw/${DATE}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+DATA_DIR="${WIKIVAULT_DATA_DIR:-$SCRIPT_DIR/../data}"
+TARGET_DIR="$DATA_DIR/raw/${DATE}"
 OUT_DIR="$TARGET_DIR/extracted"
 LOG_FILE="$TARGET_DIR/extract.log"
 
@@ -26,7 +29,7 @@ cd "$TARGET_DIR"
 echo ">>> Downloading kowiki dumps for date: ${DATE}"
 echo ">>> [1/4] fetching file lists..."
 wget -q -O - "$BASE_URL/" | \
-  awk -F '"' '/kowiki-'"${DATE}"'-pages-meta-history.*\.7z/ {print $2}' | \
+  awk -F '"' '/kowiki-'"${DATE}""${TYPE}"'.*\.7z/ {print $2}' | \
   sed 's|^/kowiki/'"${DATE}"'/||' | \
   awk -v base="$BASE_URL" '{print base "/" $1}' > files.txt
 
@@ -80,7 +83,10 @@ extract_one() {
     return 0
   fi
 
-  7za x -y "$FILE" -o"$OUT_DIR" >> "$LOG_FILE" 2>&1
+  if ! 7za x -y "$FILE" -o"$OUT_DIR" >> "$LOG_FILE" 2>&1; then
+    echo "Extraction failed: $FILE" >&2
+    return 1
+  fi
   echo "Completed: $OUT_XML"
 
   if [ "$DO_CLEAN" = true ]; then
@@ -93,6 +99,6 @@ i=0
 for URL in "${URLS[@]}"; do
   ((i++))
   echo "[$i/$TOTAL]"
-  extract_one "$URL"
+  extract_one "$URL" || exit 1
 done
 

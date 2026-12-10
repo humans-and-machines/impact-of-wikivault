@@ -1,3 +1,5 @@
+#!/bin/bash
+
 set -u
 
 # Usage: ./get_sql_gz.sh YYYYMMDD [page change_tag change_tag_def user user_groups]
@@ -13,7 +15,9 @@ DATE="$1"
 shift || true
 
 BASE_URL="https://dumps.wikimedia.org/kowiki/${DATE}"
-TARGET_DIR="/n/fs/hamcore/inhwa/ko-wiki/wikivault_analysis_refactor/data/1_raw/20260301/sql"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+DATA_DIR="${WIKIVAULT_DATA_DIR:-$SCRIPT_DIR/../data}"
+TARGET_DIR="$DATA_DIR/1_raw/${DATE}/sql"
 
 mkdir -p "$TARGET_DIR"
 cd "$TARGET_DIR"
