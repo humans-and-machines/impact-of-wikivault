@@ -57,11 +57,11 @@ Expected timestamp examples:
 - revision timestamp:          2004-12-08 11:07:03
 
 Example:
-python src/dataset_builders/build_coverage_analysis_dataset.py \
-    --page-attributes-path data/canonical/page_attributes/page_attributes.parquet \
-    --revisions-path data/canonical/revisions/revisions_full.parquet \
-    --page-output-path data/analysis/coverage/coverage_page_classification.parquet \
-    --weekly-output-path data/analysis/coverage/coverage_weekly_panel.parquet \
+python 3_dataset_creation/build_coverage_analysis_remove_redirect.py \
+    --page-attributes-path data/2_canonical/page_attributes.parquet \
+    --revisions-path data/2_canonical/revisions.parquet \
+    --page-output-path data/3_analysis/coverage/coverage_page_classification/coverage_page_classification.parquet \
+    --weekly-output-path data/3_analysis/coverage/coverage_weekly_panel.parquet \
     --start-date 2024-07-01 \
     --end-date 2026-03-01
 """

@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-if [ "$#" -lt 5 ]; then
-  echo "Usage: $0 YYYYMMDD TARGET_EN_IDS_PKL WORK_DIR PARTS_DIR FINAL_OUTPUT"
+if [[ "$#" -lt 5 || "$#" -gt 6 || ( "$#" -eq 6 && "${6:-}" != "--clean" ) ]]; then
+  echo "Usage: $0 YYYYMMDD TARGET_EN_IDS_PKL WORK_DIR PARTS_DIR FINAL_OUTPUT [--clean]"
   exit 1
 fi
 
@@ -11,6 +11,8 @@ TARGET_EN_IDS_PKL="$2"
 WORK_DIR="$3"
 PARTS_DIR="$4"
 FINAL_OUTPUT="$5"
+CLEAN="${6:-}"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 
 BASE_URL="https://dumps.wikimedia.org/enwiki/${DATE}"
 LOG_DIR="${WORK_DIR}/logs"
@@ -34,7 +36,7 @@ if [ "$TOTAL" -eq 0 ]; then
   exit 1
 fi
 
-echo ">>> [2/4] Download -> process -> delete loop"
+echo ">>> [2/4] Downloading and processing history files"
 
 i=0
 while read -r URL; do
@@ -60,7 +62,7 @@ while read -r URL; do
 
   echo "Processing: $LOCAL_GZ"
 
-  python extract_en_creation_from_history.py \
+  python "$SCRIPT_DIR/extract_en_creation_from_history.py" \
     --history-gz "$LOCAL_GZ" \
     --target-en-ids-pkl "$TARGET_EN_IDS_PKL" \
     --output "$PART_PATH" \
@@ -68,15 +70,17 @@ while read -r URL; do
 
   echo "Finished processing: $PART_PATH"
 
-  echo "Deleting downloaded dump: $LOCAL_GZ"
-  rm -f "$LOCAL_GZ"
+  if [[ "$CLEAN" == "--clean" ]]; then
+    echo "Deleting downloaded dump: $LOCAL_GZ"
+    rm -f "$LOCAL_GZ"
+  fi
 
 done < "$FILES_TXT"
 
 echo
 echo ">>> [3/4] Combining part parquet files"
 
-python combine_en_creation_parts.py \
+python "$SCRIPT_DIR/combine_en_creation_parts.py" \
   --parts-dir "$PARTS_DIR" \
   --final-output "$FINAL_OUTPUT"
 
@@ -84,4 +88,3 @@ echo
 echo ">>> [4/4] Done"
 echo "Final lookup saved to: $FINAL_OUTPUT"
 echo "Part files remain in: $PARTS_DIR"
-echo "Downloaded xml.gz files have been deleted."

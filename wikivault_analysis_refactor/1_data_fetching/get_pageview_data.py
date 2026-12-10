@@ -33,7 +33,7 @@ output_dir/
     pageviews-YYYYMMDD-HH0000.gz   (only if --keep-hourly)
 
 Example:
-python get_pageview_data_production.py \
+python 1_data_fetching/get_pageview_data.py \
   --start-date 2025-02-01 \
   --end-date 2026-02-03 \
   --output-dir /path/to/data/preprocessed/pageviews/202602 \

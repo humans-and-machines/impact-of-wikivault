@@ -47,7 +47,7 @@ Outputs
 
 Recommended usage
 -----------------
-python build_canonical_pageviews.py \
+python 2_preprocessing/17_build_canonical_pageviews.py \
     --pageviews-path data/preprocessed/pageviews/pageviews.parquet \
     --redirect-lookup-path data/preprocessed/redirects/kowiki_redirect_lookup.parquet \
     --page-attributes-path data/canonical/page_attributes/page_attributes.parquet \

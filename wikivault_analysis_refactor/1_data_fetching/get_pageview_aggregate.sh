@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 set -u
 
-SCRIPT="1_data_fetching/get_pageview_data_updated.py"
-BASE_DIR="data/1_raw/pageviews"
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)" || exit 1
+SCRIPT="$SCRIPT_DIR/get_pageview_data.py"
+BASE_DIR="${WIKIVAULT_DATA_DIR:-$SCRIPT_DIR/../data}/1_raw/pageviews"
 RUN_LOG_DIR="${BASE_DIR}/_run_logs"
 
 START_YEAR=2024

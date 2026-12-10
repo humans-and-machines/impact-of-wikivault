@@ -17,10 +17,10 @@ Filtering:
 - restricts rows to the requested date window using revision timestamp
 
 Recommended usage:
-python src/dataset_builders/build_adoption_weekly_summary.py \
-    --revisions-path data/canonical/revisions/revisions_full.parquet \
-    --page-attributes-path data/canonical/pages/page_attributes.parquet \
-    --output-path data/analysis/adoption/adoption_weekly_summary.parquet \
+python 3_dataset_creation/build_adoption_weekly_summary_remove_redirect.py \
+    --revisions-path data/2_canonical/revisions.parquet \
+    --page-attributes-path data/2_canonical/page_attributes.parquet \
+    --output-path data/3_analysis/adoption/adoption_weekly_summary_redirect_removed.parquet \
     --start-date 2024-07-01 \
     --end-date 2026-03-01 \
     --namespace 0
