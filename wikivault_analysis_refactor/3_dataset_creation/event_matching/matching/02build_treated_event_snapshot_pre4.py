@@ -37,16 +37,8 @@ def build_treated_event_snapshot_pre4(
 ) -> tuple[pd.DataFrame, dict]:
     """
     Build one-row-per-treated-page snapshot dataset using:
-    - lag_1 features
+    - lag_1 through lag_4 features
     - pre4 summary features
-
-    Uses true page created_week from pages_base.parquet.
-
-    Returns
-    -------
-    snapshot : pd.DataFrame
-    summary : dict
-        Build summary statistics.
     """
     panel_required = [
         "page_id",
@@ -119,61 +111,59 @@ def build_treated_event_snapshot_pre4(
     support["has_full_pre4"] = support["pre_weeks_observed"].eq(4)
 
     # --------
-    # lag_1
+    # lag_1 through lag_4
     # --------
-    lag1 = pre.loc[pre["weeks_from_wv"] == -1, [
-        "page_id",
-        "pageviews_week",
-        "nonbot_edits_week",
-        "length_week_end",
-        "added_bytes_week",
-        "removed_bytes_week",
-        "reverts_week",
-    ]].copy()
+    lag_source_cols = {
+        "pageviews_week": "pageviews",
+        "nonbot_edits_week": "nonbot_edits",
+        "length_week_end": "length",
+        "added_bytes_week": "added_bytes",
+        "removed_bytes_week": "removed_bytes",
+        "reverts_week": "reverts",
+    }
 
-    lag1 = lag1.rename(columns={
-        "pageviews_week": "pageviews_lag_1",
-        "nonbot_edits_week": "nonbot_edits_lag_1",
-        "length_week_end": "length_lag_1",
-        "added_bytes_week": "added_bytes_lag_1",
-        "removed_bytes_week": "removed_bytes_lag_1",
-        "reverts_week": "reverts_lag_1",
-    })
+    lag_parts = []
 
-    # --------
-    # pre4 summaries
-    # --------
-    pre["pageviews_active"] = (pre["pageviews_week"] > 0).astype("int64")
-    pre["nonbot_edit_active"] = (pre["nonbot_edits_week"] > 0).astype("int64")
-    pre["revert_any"] = (pre["reverts_week"] > 0).astype("int64")
+    for lag in range(1, 5):
+        lag_df = pre.loc[
+            pre["weeks_from_wv"] == -lag,
+            ["page_id", *lag_source_cols.keys()]
+        ].copy()
 
-    pre4 = (
-        pre.groupby("page_id", as_index=False)
-        .agg(
-            pre4_pageviews_sum=("pageviews_week", "sum"),
-            pre4_pageviews_mean=("pageviews_week", "mean"),
-            pre4_pageviews_active_weeks=("pageviews_active", "sum"),
+        lag_df = lag_df.rename(columns={
+            source_col: f"{prefix}_lag_{lag}"
+            for source_col, prefix in lag_source_cols.items()
+        })
 
-            pre4_nonbot_edits_sum=("nonbot_edits_week", "sum"),
-            pre4_nonbot_edits_mean=("nonbot_edits_week", "mean"),
-            pre4_nonbot_edit_active_weeks=("nonbot_edit_active", "sum"),
+        lag_parts.append(lag_df)
 
-            pre4_added_bytes_sum=("added_bytes_week", "sum"),
-            pre4_removed_bytes_sum=("removed_bytes_week", "sum"),
-
-            pre4_reverts_sum=("reverts_week", "sum"),
-            pre4_reverts_any=("revert_any", "max"),
-
-            pre4_length_mean=("length_week_end", "mean"),
-            pre4_length_last=("length_week_end", "last"),
+    # Merge lag features into one row per page
+    lags = lag_parts[0]
+    for lag_df in lag_parts[1:]:
+        lags = lags.merge(
+            lag_df,
+            on="page_id",
+            how="outer",
+            validate="one_to_one",
         )
-    )
+
+
 
     # --------
     # Merge all parts
     # --------
-    snapshot = support.merge(lag1, on="page_id", how="left")
-    snapshot = snapshot.merge(pre4, on="page_id", how="left")
+    snapshot = support.merge(lags, on="page_id", how="left")
+
+    lag_cols = []
+    for lag in range(1, 5):
+        lag_cols.extend([
+            f"pageviews_lag_{lag}",
+            f"nonbot_edits_lag_{lag}",
+            f"length_lag_{lag}",
+            f"added_bytes_lag_{lag}",
+            f"removed_bytes_lag_{lag}",
+            f"reverts_lag_{lag}",
+        ])
 
     col_order = [
         "page_id",
@@ -186,29 +176,7 @@ def build_treated_event_snapshot_pre4(
         "pre_weeks_observed",
         "has_full_pre4",
 
-        "pageviews_lag_1",
-        "nonbot_edits_lag_1",
-        "length_lag_1",
-        "added_bytes_lag_1",
-        "removed_bytes_lag_1",
-        "reverts_lag_1",
-
-        "pre4_pageviews_sum",
-        "pre4_pageviews_mean",
-        "pre4_pageviews_active_weeks",
-
-        "pre4_nonbot_edits_sum",
-        "pre4_nonbot_edits_mean",
-        "pre4_nonbot_edit_active_weeks",
-
-        "pre4_added_bytes_sum",
-        "pre4_removed_bytes_sum",
-
-        "pre4_reverts_sum",
-        "pre4_reverts_any",
-
-        "pre4_length_mean",
-        "pre4_length_last",
+        *lag_cols,
     ]
     snapshot = snapshot[col_order].copy()
 
@@ -271,14 +239,18 @@ def log_snapshot_summary(
     logging.info("=== page_age_at_event_weeks summary ===")
     logging.info("\n%s", snapshot["page_age_at_event_weeks"].describe().to_string())
 
-    missing_cols = [
-        "pageviews_lag_1",
-        "nonbot_edits_lag_1",
-        "length_lag_1",
-        "pre4_pageviews_mean",
-        "pre4_nonbot_edits_sum",
-        "pre4_length_last",
-    ]
+    missing_cols = []
+
+    for lag in range(1, 5):
+        missing_cols.extend([
+            f"pageviews_lag_{lag}",
+            f"nonbot_edits_lag_{lag}",
+            f"length_lag_{lag}",
+            f"added_bytes_lag_{lag}",
+            f"removed_bytes_lag_{lag}",
+            f"reverts_lag_{lag}",
+        ])
+
 
     missing_df = pd.DataFrame({
         "column": missing_cols,
@@ -295,14 +267,26 @@ def log_snapshot_summary(
     desc_cols = [
         "page_age_at_event_weeks",
         "pre_weeks_observed",
+
         "pageviews_lag_1",
+        "pageviews_lag_2",
+        "pageviews_lag_3",
+        "pageviews_lag_4",
+
         "nonbot_edits_lag_1",
+        "nonbot_edits_lag_2",
+        "nonbot_edits_lag_3",
+        "nonbot_edits_lag_4",
+
         "length_lag_1",
-        "pre4_pageviews_mean",
-        "pre4_nonbot_edits_sum",
-        "pre4_removed_bytes_sum",
-        "pre4_reverts_sum",
-        "pre4_length_last",
+        "length_lag_2",
+        "length_lag_3",
+        "length_lag_4",
+
+        "removed_bytes_lag_1",
+        "removed_bytes_lag_2",
+        "removed_bytes_lag_3",
+        "removed_bytes_lag_4",
     ]
     logging.info("\n%s", snapshot[desc_cols].describe().to_string())
 
